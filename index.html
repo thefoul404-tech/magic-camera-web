@@ -65,8 +65,31 @@ function fusionOrb(x,y,t,q){
 }
 function firePurple(x,y,dx,dy,t){const n=Math.hypot(dx,dy)||1;projectiles.push({x,y,dx:dx/n,dy:dy/n,t})}
 function drawShots(t){
- projectiles=projectiles.filter(p=>t-p.t<950);
- projectiles.forEach(p=>{const d=(t-p.t)*.82,x=p.x+p.dx*d,y=p.y+p.dy*d;ctx.save();ctx.globalCompositeOperation='lighter';const g=ctx.createLinearGradient(x-p.dx*115,y-p.dy*115,x,y);g.addColorStop(0,'rgba(110,40,220,0)');g.addColorStop(1,'rgba(238,205,255,.95)');ctx.strokeStyle=g;ctx.lineWidth=27;ctx.lineCap='round';ctx.shadowColor='#a84cff';ctx.shadowBlur=30;ctx.beginPath();ctx.moveTo(x-p.dx*115,y-p.dy*115);ctx.lineTo(x,y);ctx.stroke();glow(x,y,48,'rgba(170,85,255,.75)');glow(x,y,22,'rgba(255,235,255,.95)');ctx.restore()})
+ projectiles=projectiles.filter(p=>t-p.t<1120);
+ projectiles.forEach(p=>{
+  const age=t-p.t,travel=Math.min(age,790),d=travel*.82,x=p.x+p.dx*d,y=p.y+p.dy*d;
+  ctx.save();ctx.globalCompositeOperation='lighter';
+  // Long layered energy trail, tapered by several soft strokes.
+  for(let k=0;k<3;k++){
+   const tail=145-k*27,grad=ctx.createLinearGradient(x-p.dx*tail,y-p.dy*tail,x,y);
+   grad.addColorStop(0,'rgba(105,35,205,0)');grad.addColorStop(.48,k===0?'rgba(132,55,255,.12)':'rgba(183,115,255,.2)');grad.addColorStop(1,k===2?'rgba(255,245,255,.98)':'rgba(193,125,255,.8)');
+   ctx.strokeStyle=grad;ctx.lineWidth=[38,23,8][k];ctx.lineCap='round';ctx.shadowColor='#a94cff';ctx.shadowBlur=[24,34,18][k];ctx.beginPath();ctx.moveTo(x-p.dx*tail,y-p.dy*tail);ctx.lineTo(x,y);ctx.stroke();
+  }
+  // Rotating elliptical rings around the projectile core.
+  ctx.save();ctx.translate(x,y);ctx.rotate(Math.atan2(p.dy,p.dx)+Math.PI/2);
+  for(let k=0;k<2;k++){ctx.save();ctx.rotate((age*.006)*(k?-.7:1));ctx.strokeStyle=k?'rgba(205,150,255,.9)':'rgba(255,255,255,.9)';ctx.lineWidth=k?2:1.5;ctx.shadowColor='#c477ff';ctx.shadowBlur=20;ctx.beginPath();ctx.ellipse(0,0,35+k*9,13+k*5,0,0,Math.PI*2);ctx.stroke();ctx.restore()}
+  ctx.restore();
+  glow(x,y,58,'rgba(151,65,255,.68)');glow(x,y,34,'rgba(214,157,255,.85)');
+  const core=ctx.createRadialGradient(x-7,y-8,1,x,y,25);core.addColorStop(0,'#fff');core.addColorStop(.28,'#f9eaff');core.addColorStop(.62,'#d59aff');core.addColorStop(1,'#8734e9');
+  ctx.fillStyle=core;ctx.shadowColor='#b55cff';ctx.shadowBlur=28;ctx.beginPath();ctx.arc(x,y,23+Math.sin(t*.035)*2,0,Math.PI*2);ctx.fill();
+  // Stable sparks streaming behind the shot.
+  for(let i=0;i<10;i++){const a=i*2.4+age*.009,back=24+(i%4)*19,sx=x-p.dx*back+Math.cos(a)*12,sy=y-p.dy*back+Math.sin(a)*12;ctx.globalAlpha=.35+(i%3)*.2;ctx.fillStyle=i%2?'#d9aaff':'#fff';ctx.beginPath();ctx.arc(sx,sy,1.3+(i%2),0,Math.PI*2);ctx.fill()}
+  // Expanding violet impact pulse at the end of the travel.
+  if(age>790){const q=Math.min(1,(age-790)/310),rr=12+q*92;ctx.globalAlpha=1-q;glow(x,y,rr*1.35,'rgba(171,79,255,.42)');ctx.strokeStyle='rgba(237,207,255,.95)';ctx.lineWidth=3*(1-q)+.5;ctx.shadowColor='#bb68ff';ctx.shadowBlur=24;ctx.beginPath();ctx.arc(x,y,rr,0,Math.PI*2);ctx.stroke();
+   for(let i=0;i<12;i++){const a=i*Math.PI/6+0.35,dist=rr*(.65+((i%3)*.12));const sx=x+Math.cos(a)*dist,sy=y+Math.sin(a)*dist;ctx.fillStyle='#e7c6ff';ctx.beginPath();ctx.arc(sx,sy,2*(1-q)+.4,0,Math.PI*2);ctx.fill()}
+  }
+  ctx.restore()
+ })
 }
 function draw(t){
  if(!running)return;const w=canvas.clientWidth,h=canvas.clientHeight;ctx.clearRect(0,0,w,h);
