@@ -34,9 +34,25 @@ function orb(x,y,t,heart=false){
  if(heart){ctx.save();ctx.font='bold 25px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.shadowColor='#ff5ecb';ctx.shadowBlur=22;ctx.fillStyle='#fff0fb';ctx.fillText('♥',x,y+1);ctx.restore()}
  ctx.restore()
 }
-function dualGlow(x,y,t,color){
- ctx.save();ctx.globalCompositeOperation='lighter';glow(x,y,42,color+' .25)');glow(x,y,23,color);ring(x,y,12+Math.sin(t*.008)*2,color,.95);ring(x,y,20+Math.sin(t*.005)*3,'rgba(255,255,255,.8)',.55);
- for(let i=0;i<4;i++){const a=t*.0015+i*Math.PI/2,rr=27;const sx=x+Math.cos(a)*rr,sy=y+Math.sin(a)*rr;glow(sx,sy,6,color);ctx.fillStyle='#fff';ctx.fillRect(sx-1,sy-1,2,2)}ctx.restore()
+function dualGlow(x,y,t,color,soft){
+ ctx.save();ctx.globalCompositeOperation='lighter';
+ glow(x,y,52,soft);glow(x,y,26,color);
+ ring(x,y,12+Math.sin(t*.008)*2,color,.98);
+ ring(x,y,22+Math.sin(t*.005)*3,'rgba(255,255,255,.85)',.65);
+ for(let i=0;i<6;i++){const a=t*.0015+i*Math.PI/3,rr=30;const sx=x+Math.cos(a)*rr,sy=y+Math.sin(a)*rr;glow(sx,sy,7,soft);ctx.fillStyle='#fff';ctx.fillRect(sx-1.2,sy-1.2,2.4,2.4)}
+ ctx.restore()
+}
+function heartAura(x,y,t){
+ ctx.save();ctx.globalCompositeOperation='lighter';
+ const pulse=1+Math.sin(t*.006)*.09;
+ glow(x,y,86*pulse,'rgba(255,45,174,.20)');
+ glow(x,y,49*pulse,'rgba(255,83,195,.32)');
+ ring(x,y,29*pulse,'rgba(255,164,225,.95)',.9);
+ ring(x,y,43*pulse,'rgba(190,91,255,.78)',.65);
+ ctx.save();ctx.translate(x,y);ctx.rotate(Math.sin(t*.0015)*.12);
+ ctx.font='bold 43px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.shadowColor='#ff36bd';ctx.shadowBlur=28;ctx.fillStyle='#fff0fb';ctx.fillText('♥',0,0);ctx.restore();
+ for(let i=0;i<8;i++){const a=t*.001+i*Math.PI/4,rr=53+Math.sin(t*.004+i)*7,sx=x+Math.cos(a)*rr,sy=y+Math.sin(a)*rr;glow(sx,sy,9,'rgba(255,110,207,.65)');ctx.fillStyle='#ffe8f8';ctx.beginPath();ctx.arc(sx,sy,2,0,Math.PI*2);ctx.fill()}
+ ctx.restore()
 }
 let tracked=[];
 function draw(t){
@@ -55,9 +71,14 @@ function draw(t){
   p.xi??=p.ix;p.yi??=p.iy;p.xm??=p.mx;p.ym??=p.my;
   p.xi+=(p.ix-p.xi)*.42;p.yi+=(p.iy-p.yi)*.42;p.xm+=(p.mx-p.xm)*.42;p.ym+=(p.my-p.ym)*.42;
   if(mode==='dual'){
-   if(p.index)dualGlow(p.xi,p.yi,t,'rgba(55,145,255,.95)');
-   if(p.middle)dualGlow(p.xm,p.ym,t,'rgba(255,65,112,.95)');
-  }else if(p.index||p.middle){orb(p.index?p.xi:p.xm,p.index?p.yi:p.ym,t,mode==='heart')}
+   // Always render both fingertip emitters; finger-extension heuristics can fail at camera angles.
+   dualGlow(p.xi,p.yi,t,'rgba(55,145,255,.98)','rgba(55,145,255,.28)');
+   dualGlow(p.xm,p.ym,t,'rgba(255,65,112,.98)','rgba(255,65,112,.28)');
+  }else if(mode==='heart'){
+   heartAura(p.xi,p.yi,t);
+  }else{
+   orb(p.xi,p.yi,t,false);
+  }
  });
  raf=requestAnimationFrame(draw)
 }
