@@ -53,38 +53,73 @@ function drawShots(t){
  if(t<screenFlash){const alpha=(screenFlash-t)/130;ctx.save();ctx.globalCompositeOperation='screen';ctx.fillStyle='rgba(244,222,255,'+(alpha*.48)+')';ctx.fillRect(0,0,canvas.clientWidth,canvas.clientHeight);ctx.restore()}
 }
 function drawFoxBite(x,y,t,jaw){
- ctx.save();ctx.translate(x,y);ctx.scale(1.02,1.02);
- // Aura dan asap gelap di belakang kepala
- ctx.globalCompositeOperation='lighter';
- for(let i=0;i<9;i++){const k=i/9,yy=-105+i*27+Math.sin(t*.006+i)*9;glow(-100-k*35,yy,34-k*2,'rgba(255,91,45,'+(0.15*(1-k))+')')}
- ctx.globalCompositeOperation='source-over';
- const fur=ctx.createLinearGradient(-150,-160,180,110);fur.addColorStop(0,'#ffcf91');fur.addColorStop(.28,'#c76b3e');fur.addColorStop(.7,'#71352f');fur.addColorStop(1,'#281d28');
- // Tengkorak dan rambut/rambut pipi yang tajam
- ctx.fillStyle=fur;ctx.strokeStyle='#f4b879';ctx.lineWidth=6;ctx.lineJoin='round';
- ctx.beginPath();ctx.moveTo(-132,-62);ctx.lineTo(-190,-119);ctx.lineTo(-150,-35);ctx.lineTo(-205,-49);ctx.lineTo(-145,5);ctx.lineTo(-184,50);ctx.lineTo(-105,42);ctx.quadraticCurveTo(-50,112,43,70);ctx.lineTo(108,20);ctx.quadraticCurveTo(150,-12,117,-72);ctx.lineTo(62,-113);ctx.lineTo(5,-126);ctx.lineTo(-40,-105);ctx.closePath();ctx.fill();ctx.stroke();
- // Telinga tinggi dan runcing
- ctx.fillStyle='#71352f';ctx.beginPath();ctx.moveTo(-83,-88);ctx.lineTo(-105,-190);ctx.lineTo(-22,-119);ctx.closePath();ctx.fill();ctx.stroke();
- ctx.fillStyle='#d36b58';ctx.beginPath();ctx.moveTo(-82,-112);ctx.lineTo(-96,-169);ctx.lineTo(-49,-124);ctx.closePath();ctx.fill();
- // Alis tebal, rongga mata, dan mata kuning menyala
- ctx.fillStyle='#21151d';ctx.beginPath();ctx.moveTo(5,-76);ctx.quadraticCurveTo(55,-111,101,-77);ctx.lineTo(85,-54);ctx.quadraticCurveTo(43,-67,8,-51);ctx.closePath();ctx.fill();
- ctx.fillStyle='#ffb52e';ctx.shadowColor='#ff5b19';ctx.shadowBlur=28;ctx.beginPath();ctx.moveTo(29,-73);ctx.quadraticCurveTo(62,-91,83,-70);ctx.quadraticCurveTo(58,-49,31,-61);ctx.closePath();ctx.fill();ctx.shadowBlur=0;
- ctx.fillStyle='#1c1118';ctx.beginPath();ctx.ellipse(61,-70,4,13,0,0,Math.PI*2);ctx.fill();
- // Dahi dan moncong panjang, mengarah ke kanan
- ctx.fillStyle=fur;ctx.beginPath();ctx.moveTo(72,-83);ctx.quadraticCurveTo(133,-104,191,-48);ctx.lineTo(218,-22);ctx.quadraticCurveTo(183,1,112,-11);ctx.quadraticCurveTo(80,-27,72,-83);ctx.closePath();ctx.fill();ctx.stroke();
- ctx.fillStyle='#f0d0ad';ctx.beginPath();ctx.moveTo(117,-38);ctx.quadraticCurveTo(172,-52,218,-22);ctx.quadraticCurveTo(197,9,127,5);ctx.quadraticCurveTo(101,-7,117,-38);ctx.closePath();ctx.fill();
- // Hidung hitam
- ctx.fillStyle='#171219';ctx.beginPath();ctx.moveTo(202,-37);ctx.quadraticCurveTo(229,-35,226,-17);ctx.quadraticCurveTo(209,-8,196,-23);ctx.closePath();ctx.fill();
- // Rahang bawah bergerak membuka dan menutup saat menggigit
- const open=jaw*70;
- ctx.fillStyle='#32151f';ctx.strokeStyle='#e6a16d';ctx.lineWidth=5;
- ctx.beginPath();ctx.moveTo(91,5);ctx.quadraticCurveTo(151,18+open*.22,220,1);ctx.quadraticCurveTo(195,65+open,126,79+open*.45);ctx.quadraticCurveTo(82,61+open*.3,91,5);ctx.closePath();ctx.fill();ctx.stroke();
- // Rongga mulut
- ctx.fillStyle='#a82f36';ctx.beginPath();ctx.moveTo(111,12);ctx.quadraticCurveTo(163,29+open*.25,209,2);ctx.quadraticCurveTo(177,52+open*.65,129,55+open*.3);ctx.closePath();ctx.fill();
- // Taring atas dan bawah
- ctx.fillStyle='#fff0d6';for(let i=0;i<4;i++){const tx=122+i*21;ctx.beginPath();ctx.moveTo(tx,0);ctx.lineTo(tx+13,2);ctx.lineTo(tx+7,29+open*.18);ctx.closePath();ctx.fill()}
- for(let i=0;i<3;i++){const tx=133+i*23;ctx.beginPath();ctx.moveTo(tx,48+open*.35);ctx.lineTo(tx+13,48+open*.35);ctx.lineTo(tx+7,25+open*.18);ctx.closePath();ctx.fill()}
- // Garis kumis dan bulu pipi
- ctx.strokeStyle='rgba(255,220,180,.8)';ctx.lineWidth=2;for(let i=0;i<3;i++){ctx.beginPath();ctx.moveTo(137,7+i*8);ctx.lineTo(193,15+i*12);ctx.stroke()}
+ ctx.save();ctx.translate(x,y);ctx.scale(1.04,1.04);
+ const pulse=.82+Math.sin(t*.012)*.12;
+ // Aura merah dan asap roh di belakang kepala
+ ctx.save();ctx.globalCompositeOperation='lighter';
+ glow(-42,-12,205,'rgba(180,25,35,.15)');
+ for(let i=0;i<12;i++){const k=i/12,yy=-150+i*27+Math.sin(t*.004+i)*13;glow(-115-k*38,yy,35-k*2,'rgba(255,65,48,'+(0.2*(1-k))+')')}
+ ctx.restore();
+ const fur=ctx.createLinearGradient(-180,-190,190,150);
+ fur.addColorStop(0,'#ffffff');fur.addColorStop(.42,'#f0eee8');fur.addColorStop(.78,'#c9c5c0');fur.addColorStop(1,'#77747a');
+ const ink='#28232b',red='#b92732';
+ // Siluet kepala putih dengan pipi berbulu tajam
+ ctx.fillStyle=fur;ctx.strokeStyle=ink;ctx.lineWidth=7;ctx.lineJoin='round';
+ ctx.beginPath();
+ ctx.moveTo(-145,-60);ctx.lineTo(-222,-132);ctx.lineTo(-181,-42);ctx.lineTo(-237,-54);ctx.lineTo(-176,10);
+ ctx.lineTo(-220,65);ctx.lineTo(-146,48);ctx.quadraticCurveTo(-103,111,-20,100);
+ ctx.quadraticCurveTo(75,93,133,22);ctx.quadraticCurveTo(182,-31,123,-104);
+ ctx.quadraticCurveTo(65,-160,-20,-139);ctx.lineTo(-84,-116);ctx.closePath();ctx.fill();ctx.stroke();
+ // Telinga belakang dan telinga utama, tinggi dan agung
+ ctx.fillStyle='#e7e3df';ctx.beginPath();ctx.moveTo(-113,-111);ctx.lineTo(-157,-244);ctx.lineTo(-45,-146);ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.fillStyle='#d84a43';ctx.beginPath();ctx.moveTo(-139,-174);ctx.lineTo(-153,-226);ctx.lineTo(-91,-159);ctx.closePath();ctx.fill();
+ ctx.fillStyle='#f6f2eb';ctx.beginPath();ctx.moveTo(-30,-126);ctx.lineTo(5,-247);ctx.lineTo(61,-132);ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.fillStyle='#c73536';ctx.beginPath();ctx.moveTo(-2,-168);ctx.lineTo(5,-235);ctx.lineTo(37,-151);ctx.closePath();ctx.fill();
+ // Lapisan bulu pipi seperti bilah-bilah tajam
+ ctx.fillStyle='#f7f4ee';ctx.strokeStyle=ink;ctx.lineWidth=4;
+ for(let i=0;i<4;i++){const yy=-12+i*27;ctx.beginPath();ctx.moveTo(-132,yy);ctx.quadraticCurveTo(-193,yy+4,-218,yy+43);ctx.quadraticCurveTo(-159,yy+36,-112,yy+18);ctx.closePath();ctx.fill();ctx.stroke()}
+ // Moncong panjang berwarna putih, profil menghadap kanan
+ ctx.fillStyle=fur;ctx.strokeStyle=ink;ctx.lineWidth=6;
+ ctx.beginPath();ctx.moveTo(44,-92);ctx.quadraticCurveTo(118,-122,203,-66);ctx.lineTo(238,-33);
+ ctx.quadraticCurveTo(219,5,153,5);ctx.quadraticCurveTo(91,4,54,-25);ctx.closePath();ctx.fill();ctx.stroke();
+ // Bidang pipi dan rahang atas
+ ctx.fillStyle='#fffdfa';ctx.beginPath();ctx.moveTo(42,-12);ctx.quadraticCurveTo(100,-49,171,-13);ctx.quadraticCurveTo(191,4,210,0);ctx.quadraticCurveTo(160,35,93,27);ctx.closePath();ctx.fill();
+ // Hidung gelap di ujung moncong
+ ctx.fillStyle='#211b22';ctx.beginPath();ctx.moveTo(220,-49);ctx.quadraticCurveTo(251,-43,244,-20);ctx.quadraticCurveTo(227,-4,210,-25);ctx.quadraticCurveTo(204,-41,220,-49);ctx.fill();
+ // Rongga mata tajam dan mata merah menyala
+ ctx.fillStyle=ink;ctx.beginPath();ctx.moveTo(-5,-83);ctx.quadraticCurveTo(49,-128,111,-87);ctx.lineTo(85,-55);ctx.quadraticCurveTo(39,-70,4,-48);ctx.closePath();ctx.fill();
+ ctx.save();ctx.shadowColor='#ff241c';ctx.shadowBlur=32*pulse;ctx.fillStyle='#ff3b22';
+ ctx.beginPath();ctx.moveTo(23,-82);ctx.quadraticCurveTo(65,-111,97,-82);ctx.quadraticCurveTo(64,-48,28,-65);ctx.closePath();ctx.fill();
+ ctx.fillStyle='#fff4c9';ctx.beginPath();ctx.ellipse(63,-79,7,15,0,0,Math.PI*2);ctx.fill();ctx.restore();
+ // Tanda merah seperti guratan roh di dahi dan pipi - desain baru
+ ctx.save();ctx.strokeStyle=red;ctx.fillStyle=red;ctx.lineCap='round';ctx.lineJoin='round';
+ ctx.lineWidth=13;ctx.beginPath();ctx.moveTo(-18,-143);ctx.quadraticCurveTo(20,-119,5,-91);ctx.quadraticCurveTo(42,-115,67,-130);ctx.stroke();
+ ctx.lineWidth=10;ctx.beginPath();ctx.moveTo(-55,-24);ctx.quadraticCurveTo(-7,-51,22,-31);ctx.quadraticCurveTo(0,-8,-40,1);ctx.stroke();
+ ctx.beginPath();ctx.moveTo(-82,12);ctx.quadraticCurveTo(-34,4,-16,25);ctx.quadraticCurveTo(-55,42,-94,37);ctx.stroke();
+ ctx.beginPath();ctx.moveTo(6,-118);ctx.lineTo(29,-96);ctx.lineTo(12,-78);ctx.closePath();ctx.fill();
+ ctx.restore();
+ // Mulut besar terbuka: rahang bawah turun ketika menerkam/menggigit
+ const open=jaw*82;
+ ctx.fillStyle='#21151d';ctx.strokeStyle=ink;ctx.lineWidth=7;
+ ctx.beginPath();ctx.moveTo(61,-4);ctx.quadraticCurveTo(142,16,224,-13);
+ ctx.quadraticCurveTo(216,76+open,139,107+open*.48);
+ ctx.quadraticCurveTo(72,91+open*.35,61,-4);ctx.closePath();ctx.fill();ctx.stroke();
+ // Lidah dan bagian dalam mulut
+ ctx.fillStyle='#8f2637';ctx.beginPath();ctx.moveTo(92,24);ctx.quadraticCurveTo(146,49+open*.45,208,3);
+ ctx.quadraticCurveTo(184,88+open*.45,132,83+open*.35);ctx.quadraticCurveTo(96,67+open*.2,92,24);ctx.fill();
+ ctx.fillStyle='#d95d68';ctx.beginPath();ctx.moveTo(119,54);ctx.quadraticCurveTo(155,64+open*.35,175,28);ctx.quadraticCurveTo(178,91+open*.4,143,94+open*.3);ctx.closePath();ctx.fill();
+ // Taring atas yang panjang dan melengkung
+ ctx.fillStyle='#fff1d5';ctx.strokeStyle='#9e9187';ctx.lineWidth=1.5;
+ for(let i=0;i<6;i++){const tx=83+i*22, len=(i===1||i===4)?47:27;
+  ctx.beginPath();ctx.moveTo(tx,-7);ctx.quadraticCurveTo(tx+10,-3,tx+15,2);ctx.quadraticCurveTo(tx+8,len*.55,tx+5,len);ctx.quadraticCurveTo(tx-1,len*.55,tx,-7);ctx.fill();ctx.stroke()}
+ // Taring bawah mengarah ke atas
+ for(let i=0;i<5;i++){const tx=111+i*22,base=84+open*.38;
+  ctx.beginPath();ctx.moveTo(tx,base);ctx.quadraticCurveTo(tx+10,base+3,tx+14,base-2);ctx.quadraticCurveTo(tx+7,base-25,tx+5,base-43);ctx.quadraticCurveTo(tx-1,base-20,tx,base);ctx.fill();ctx.stroke()}
+ // Ujung bulu putih di bawah rahang
+ ctx.fillStyle='#eeeae4';ctx.beginPath();ctx.moveTo(47,43+open*.18);ctx.quadraticCurveTo(67,116+open*.45,128,137+open*.35);ctx.quadraticCurveTo(83,141+open*.35,34,91+open*.2);ctx.closePath();ctx.fill();ctx.stroke();
+ // Kilatan merah di sekitar mata
+ ctx.save();ctx.globalCompositeOperation='lighter';ctx.strokeStyle='rgba(255,62,40,.8)';ctx.lineWidth=2;ctx.shadowColor='#ff241c';ctx.shadowBlur=18;
+ ctx.beginPath();ctx.moveTo(-13,-78);ctx.lineTo(-47,-91);ctx.moveTo(104,-81);ctx.lineTo(137,-94);ctx.stroke();ctx.restore();
  ctx.restore()
 }
 function drawFoxSummon(t){
