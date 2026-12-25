@@ -94,7 +94,7 @@ function drawFoxSummon(t){
 function draw(t){
  if(!running)return;const w=canvas.clientWidth,h=canvas.clientHeight;ctx.clearRect(0,0,w,h);
  if(video.readyState>=2&&video.currentTime!==last&&t-lastDetect>=50){last=video.currentTime;lastDetect=t;const res=tracker.detectForVideo(video,performance.now()),hands=res.landmarks||[];
-  if(hands.length){overlay.style.display='none';tracked=hands.map(lm=>({foxSign:(lm[8].y<lm[6].y-.025)&&(lm[20].y<lm[18].y-.025)&&(lm[12].y>lm[10].y-.005)&&(lm[16].y>lm[14].y-.005),wx:(facing==='user'?1-lm[0].x:lm[0].x)*w,wy:lm[0].y*h,ix:(facing==='user'?1-lm[8].x:lm[8].x)*w,iy:lm[8].y*h,mx:(facing==='user'?1-lm[12].x:lm[12].x)*w,my:lm[12].y*h}))}
+  if(hands.length){overlay.style.display='none';tracked=hands.map(lm=>({foxSign:(lm[8].y<lm[6].y-.025)&&(lm[20].y<lm[18].y-.025)&&(Math.hypot(lm[12].x-lm[4].x,lm[12].y-lm[4].y)<.12)&&(Math.hypot(lm[16].x-lm[4].x,lm[16].y-lm[4].y)<.14),wx:(facing==='user'?1-lm[0].x:lm[0].x)*w,wy:lm[0].y*h,ix:(facing==='user'?1-lm[8].x:lm[8].x)*w,iy:lm[8].y*h,mx:(facing==='user'?1-lm[12].x:lm[12].x)*w,my:lm[12].y*h}))}
   else{tracked=[];fusionSince=0;wasPinched=false;overlay.style.display='grid';hint.textContent='Tangan belum terdeteksi. Posisikan tangan di depan kamera.'}
  }
  tracked.forEach(p=>{p.xi??=p.ix;p.yi??=p.iy;p.xm??=p.mx;p.ym??=p.my;p.xw??=p.wx;p.yw??=p.wy;p.xi+=(p.ix-p.xi)*.42;p.yi+=(p.iy-p.yi)*.42;p.xm+=(p.mx-p.xm)*.42;p.ym+=(p.my-p.ym)*.42;p.xw+=(p.wx-p.xw)*.42;p.yw+=(p.wy-p.yw)*.42;
@@ -105,7 +105,7 @@ function draw(t){
    if(wasPinched)fusionOrb((p.xi+p.xm)/2,(p.yi+p.ym)/2,t,Math.min(1,(t-fusionSince)/700));
    else{dualGlow(p.xi,p.yi,t,'rgba(55,145,255,.98)','rgba(55,145,255,.28)');dualGlow(p.xm,p.ym,t,'rgba(255,65,112,.98)','rgba(255,65,112,.28)')}
   }else if(mode==='kon'){
-   if(p.foxSign&&!foxWasSign){foxAttack={x:p.xw,y:p.yw,start:t};}
+   if(p.foxSign&&!foxWasSign){foxAttack={x:w*.5,y:h*.46,start:t};}
    foxWasSign=p.foxSign;
    if(p.foxSign){glow(p.xw,p.yw,36,'rgba(255,165,92,.22)')}
   }else{dualGlow(p.xi,p.yi,t,'rgba(55,145,255,.98)','rgba(55,145,255,.28)');dualGlow(p.xm,p.ym,t,'rgba(255,65,112,.98)','rgba(255,65,112,.28)')}
