@@ -4,54 +4,25 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#090914"><title>Magic Camera Web</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#090914;color:#f7f2ff;font-family:system-ui,-apple-system,Segoe UI,sans-serif}.app{max-width:520px;margin:auto;min-height:100svh;background:radial-gradient(ellipse at 50% 0%,#24143e,#090914 58%);display:flex;flex-direction:column}header{padding:18px;display:flex;justify-content:space-between;align-items:center}.brand{font-weight:850;letter-spacing:.14em}.brand b{color:#c77aff}.sub{font-size:10px;color:#9288a7;letter-spacing:.16em;margin-top:3px}.status{font-size:11px;color:#aaa0b8}.stage{position:relative;margin:0 12px;border:1px solid #ffffff20;border-radius:22px;overflow:hidden;aspect-ratio:9/16;min-height:350px;max-height:calc(100svh - 260px);background:#131220}video{width:100%;height:100%;object-fit:cover}canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.overlay{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:25px;background:#09091430}#hint{max-width:270px;line-height:1.6;text-shadow:0 2px 12px #000}.controls{padding:16px 18px 24px;display:grid;gap:13px}.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.mode,.btn{border:1px solid #ffffff22;background:#191529;color:#d5cce3;border-radius:13px;padding:12px 5px;font-weight:700}.mode.active{border-color:#bd70ff;background:#38204e;color:white}.actions{display:flex;gap:8px}.btn.flash{flex:0 0 76px;background:#302342;border:1px solid #bd70ff;color:#f4ddff}.btn.flash.on{background:#f2c85c;color:#241500;border-color:#ffe69a}.btn{flex:1;background:linear-gradient(120deg,#a94cff,#633bdb);color:white;border:0;font-size:14px}.btn.alt{flex:0 0 100px;background:#211d31;border:1px solid #ffffff22}.note{text-align:center;color:#827a91;font-size:10px;line-height:1.5}
+*{box-sizing:border-box}body{margin:0;background:#090914;color:#f7f2ff;font-family:system-ui,-apple-system,Segoe UI,sans-serif}.app{max-width:520px;margin:auto;min-height:100svh;background:radial-gradient(ellipse at 50% 0%,#24143e,#090914 58%);display:flex;flex-direction:column}header{padding:18px;display:flex;justify-content:space-between;align-items:center}.brand{font-weight:850;letter-spacing:.14em}.brand b{color:#c77aff}.sub{font-size:10px;color:#9288a7;letter-spacing:.16em;margin-top:3px}.status{font-size:11px;color:#aaa0b8}.stage{position:relative;margin:0 12px;border:1px solid #ffffff20;border-radius:22px;overflow:hidden;aspect-ratio:9/16;min-height:350px;max-height:calc(100svh - 260px);background:#131220}video{width:100%;height:100%;object-fit:cover}canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.overlay{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:25px;background:#09091430}#hint{max-width:270px;line-height:1.6;text-shadow:0 2px 12px #000}.controls{padding:16px 18px 24px;display:grid;gap:13px}.modes{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.mode,.btn{border:1px solid #ffffff22;background:#191529;color:#d5cce3;border-radius:13px;padding:12px 5px;font-weight:700}.mode.active{border-color:#bd70ff;background:#38204e;color:white}.actions{display:flex;gap:8px}.btn.flash{flex:0 0 76px;background:#302342;border:1px solid #bd70ff;color:#f4ddff}.btn.flash.on{background:#f2c85c;color:#241500;border-color:#ffe69a}.btn{flex:1;background:linear-gradient(120deg,#a94cff,#633bdb);color:white;border:0;font-size:14px}.btn.alt{flex:0 0 100px;background:#211d31;border:1px solid #ffffff22}.note{text-align:center;color:#827a91;font-size:10px;line-height:1.5}
 </style></head>
 <body><div class="app"><header><div><div class="brand">MAGIC <b>CAMERA</b></div><div class="sub">REAL-TIME HAND EFFECTS</div></div><div class="status" id="status">● KAMERA NONAKTIF</div></header>
 <main class="stage"><video id="video" autoplay playsinline muted></video><canvas id="fx"></canvas><div class="overlay" id="overlay"><div id="hint">Tekan AKTIFKAN KAMERA dan izinkan akses kamera.</div></div></main>
-<section class="controls"><div class="modes"><button class="mode active" data-mode="energy">✦ Energi</button><button class="mode" data-mode="dual">🔴🔵 Dua Warna</button><button class="mode" data-mode="heart">♡ Aura Hati</button></div><div class="actions"><button class="btn" id="start">AKTIFKAN KAMERA</button><button class="btn alt" id="flip">BALIK</button><button class="btn flash" id="flash">⚡ FLASH</button></div><div class="note">Arahkan telunjuk ke kamera. Efek mengikuti ujung jari.<br>Pemrosesan kamera berlangsung di perangkat.</div></section></div>
+<section class="controls"><div class="modes"><button class="mode" data-mode="dual">🔴🔵 Dua Warna</button><button class="mode active" data-mode="kon">🦊 KON</button></div><div class="actions"><button class="btn" id="start">AKTIFKAN KAMERA</button><button class="btn alt" id="flip">BALIK</button><button class="btn flash" id="flash">⚡ FLASH</button></div><div class="note">Arahkan telunjuk ke kamera. Efek mengikuti ujung jari.<br>Pemrosesan kamera berlangsung di perangkat.</div></section></div>
 <script type="module">
 import {FilesetResolver,HandLandmarker} from 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
 const video=document.querySelector('#video'),canvas=document.querySelector('#fx'),ctx=canvas.getContext('2d'),hint=document.querySelector('#hint'),overlay=document.querySelector('#overlay'),status=document.querySelector('#status'),startBtn=document.querySelector('#start');
-let stream=null,tracker=null,running=false,facing='environment',mode='energy',last=-1,lastDetect=0,raf=0,fusionSince=0,wasPinched=false,projectiles=[],flashOn=false,screenFlash=0;
+let stream=null,tracker=null,running=false,facing='environment',mode='dual',last=-1,lastDetect=0,raf=0,fusionSince=0,wasPinched=false,projectiles=[],flashOn=false,screenFlash=0,foxCharge=0,foxAttack=null,foxWasSign=false;
 const resize=()=>{const r=canvas.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);canvas.width=r.width*d;canvas.height=r.height*d;ctx.setTransform(d,0,0,d,0,0)};new ResizeObserver(resize).observe(canvas);
-document.querySelectorAll('.mode').forEach(b=>b.onclick=()=>{document.querySelectorAll('.mode').forEach(x=>x.classList.remove('active'));b.classList.add('active');mode=b.dataset.mode;fusionSince=0;wasPinched=false;projectiles=[]});
+document.querySelectorAll('.mode').forEach(b=>b.onclick=()=>{document.querySelectorAll('.mode').forEach(x=>x.classList.remove('active'));b.classList.add('active');mode=b.dataset.mode;fusionSince=0;wasPinched=false;projectiles=[];foxAttack=null;foxWasSign=false});
 function glow(x,y,r,c){let g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,c);g.addColorStop(1,'transparent');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill()}
 function ring(x,y,r,c,a=1){ctx.save();ctx.globalAlpha=a;ctx.strokeStyle=c;ctx.lineWidth=2;ctx.shadowColor=c;ctx.shadowBlur=18;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.stroke();ctx.restore()}
-function orb(x,y,t,heart=false){
- const pulse=1+Math.sin(t*.004)*.07, r=37*pulse;
- ctx.save();ctx.globalCompositeOperation='lighter';
- glow(x,y,94,'rgba(137,45,255,.22)');glow(x,y,58,'rgba(184,82,255,.25)');glow(x,y,25,'rgba(235,190,255,.72)');
- // Three rotating energy rings
- for(let k=0;k<3;k++){ctx.save();ctx.translate(x,y);ctx.rotate(t*(k%2?-.0008:.00065)+k*1.7);ctx.strokeStyle=['#e7b5ff','#9b55ff','#f8dcff'][k];ctx.lineWidth=k===1?1.4:2.2;ctx.globalAlpha=.78-k*.13;ctx.shadowColor=ctx.strokeStyle;ctx.shadowBlur=15;ctx.setLineDash(k===1?[3,7]:[28,10,5,12]);ctx.beginPath();ctx.ellipse(0,0,r+7+k*10,(r+7+k*10)*(k===1?.58:.78),0,0,Math.PI*2);ctx.stroke();ctx.restore()}
- // Bright inner core
- const core=ctx.createRadialGradient(x-r*.22,y-r*.28,2,x,y,r*.78);core.addColorStop(0,'rgba(255,255,255,.98)');core.addColorStop(.2,'rgba(246,211,255,.92)');core.addColorStop(.58,'rgba(177,91,255,.58)');core.addColorStop(1,'rgba(91,30,190,0)');
- ctx.fillStyle=core;ctx.beginPath();ctx.arc(x,y,r*.82,0,Math.PI*2);ctx.fill();
- // Orbiting sparks
- for(let i=0;i<10;i++){const a=t*.0012+i*Math.PI*.2,rr=r+17+(i%3)*7,s=2+(i%3)*.65;const sx=x+Math.cos(a)*rr,sy=y+Math.sin(a)*rr*.72;glow(sx,sy,8,'rgba(222,158,255,.42)');ctx.fillStyle='#fff0ff';ctx.beginPath();ctx.arc(sx,sy,s,0,Math.PI*2);ctx.fill()}
- // Tiny outward energy flecks
- for(let i=0;i<8;i++){const a=i*2.399+t*.0007,rr=48+((t*.035+i*17)%38);const sx=x+Math.cos(a)*rr,sy=y+Math.sin(a)*rr;ctx.globalAlpha=.55;ctx.fillStyle='#e9c4ff';ctx.fillRect(sx,sy,2,2)}
- ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
- if(heart){ctx.save();ctx.font='bold 25px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.shadowColor='#ff5ecb';ctx.shadowBlur=22;ctx.fillStyle='#fff0fb';ctx.fillText('♥',x,y+1);ctx.restore()}
- ctx.restore()
-}
 function dualGlow(x,y,t,color,soft){
  ctx.save();ctx.globalCompositeOperation='lighter';
  glow(x,y,52,soft);glow(x,y,26,color);
  ring(x,y,12+Math.sin(t*.008)*2,color,.98);
  ring(x,y,22+Math.sin(t*.005)*3,'rgba(255,255,255,.85)',.65);
  for(let i=0;i<6;i++){const a=t*.0015+i*Math.PI/3,rr=30;const sx=x+Math.cos(a)*rr,sy=y+Math.sin(a)*rr;glow(sx,sy,7,soft);ctx.fillStyle='#fff';ctx.fillRect(sx-1.2,sy-1.2,2.4,2.4)}
- ctx.restore()
-}
-function heartAura(x,y,t){
- ctx.save();ctx.globalCompositeOperation='lighter';
- const pulse=1+Math.sin(t*.006)*.09;
- glow(x,y,86*pulse,'rgba(255,45,174,.20)');
- glow(x,y,49*pulse,'rgba(255,83,195,.32)');
- ring(x,y,29*pulse,'rgba(255,164,225,.95)',.9);
- ring(x,y,43*pulse,'rgba(190,91,255,.78)',.65);
- ctx.save();ctx.translate(x,y);ctx.rotate(Math.sin(t*.0015)*.12);
- ctx.font='bold 43px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.shadowColor='#ff36bd';ctx.shadowBlur=28;ctx.fillStyle='#fff0fb';ctx.fillText('♥',0,0);ctx.restore();
- for(let i=0;i<8;i++){const a=t*.001+i*Math.PI/4,rr=53+Math.sin(t*.004+i)*7,sx=x+Math.cos(a)*rr,sy=y+Math.sin(a)*rr;glow(sx,sy,9,'rgba(255,110,207,.65)');ctx.fillStyle='#ffe8f8';ctx.beginPath();ctx.arc(sx,sy,2,0,Math.PI*2);ctx.fill()}
  ctx.restore()
 }
 let tracked=[];
@@ -81,10 +52,49 @@ function drawShots(t){
  });
  if(t<screenFlash){const alpha=(screenFlash-t)/130;ctx.save();ctx.globalCompositeOperation='screen';ctx.fillStyle='rgba(244,222,255,'+(alpha*.48)+')';ctx.fillRect(0,0,canvas.clientWidth,canvas.clientHeight);ctx.restore()}
 }
+function foxHead(x,y,t,progress){
+ const p=Math.max(0,Math.min(1,progress)),scale=.45+p*.95;
+ ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);ctx.globalCompositeOperation='source-over';
+ // spectral smoke behind the apparition
+ ctx.globalCompositeOperation='lighter';
+ for(let i=0;i<9;i++){const a=t*.001+i*Math.PI*2/9,rr=120+Math.sin(t*.004+i)*18;glow(Math.cos(a)*rr,Math.sin(a)*rr*.65,38,'rgba(255,132,64,.16)')}
+ ctx.globalCompositeOperation='source-over';
+ // ears and skull silhouette
+ const fur=ctx.createLinearGradient(-100,-140,100,150);fur.addColorStop(0,'#ffe0b2');fur.addColorStop(.38,'#d5a16c');fur.addColorStop(1,'#654638');
+ ctx.fillStyle='#33252a';ctx.strokeStyle='#f5c18d';ctx.lineWidth=7;ctx.lineJoin='round';
+ ctx.beginPath();ctx.moveTo(-112,-42);ctx.lineTo(-154,-178);ctx.lineTo(-48,-112);ctx.quadraticCurveTo(0,-145,48,-112);ctx.lineTo(154,-178);ctx.lineTo(112,-42);ctx.quadraticCurveTo(152,25,88,91);ctx.lineTo(0,150);ctx.lineTo(-88,91);ctx.quadraticCurveTo(-152,25,-112,-42);ctx.closePath();ctx.fill();ctx.stroke();
+ // inner ears
+ ctx.fillStyle='#c65c45';ctx.beginPath();ctx.moveTo(-126,-89);ctx.lineTo(-143,-153);ctx.lineTo(-83,-111);ctx.fill();ctx.beginPath();ctx.moveTo(126,-89);ctx.lineTo(143,-153);ctx.lineTo(83,-111);ctx.fill();
+ // eye sockets
+ ctx.fillStyle='#241820';ctx.beginPath();ctx.ellipse(-58,-20,42,29,-.15,0,Math.PI*2);ctx.ellipse(58,-20,42,29,.15,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#ffb34f';ctx.shadowColor='#ff9c39';ctx.shadowBlur=20;ctx.beginPath();ctx.ellipse(-58,-20,15,22,-.1,0,Math.PI*2);ctx.ellipse(58,-20,15,22,.1,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
+ // muzzle and nose
+ ctx.fillStyle='#f0d5b7';ctx.beginPath();ctx.moveTo(-73,24);ctx.quadraticCurveTo(0,0,73,24);ctx.quadraticCurveTo(67,105,0,113);ctx.quadraticCurveTo(-67,105,-73,24);ctx.fill();
+ ctx.fillStyle='#251a20';ctx.beginPath();ctx.moveTo(-20,43);ctx.lineTo(0,32);ctx.lineTo(20,43);ctx.lineTo(0,59);ctx.closePath();ctx.fill();
+ // jaw opens as it lunges, teeth visible
+ const jaw=18+Math.sin(Math.min(1,p*1.6)*Math.PI)*48;
+ ctx.fillStyle='#4a2027';ctx.beginPath();ctx.moveTo(-60,76);ctx.quadraticCurveTo(0,85+jaw,60,76);ctx.quadraticCurveTo(40,145+jaw,0,139+jaw);ctx.quadraticCurveTo(-40,145+jaw,-60,76);ctx.fill();
+ ctx.fillStyle='#fff0d8';for(let i=0;i<7;i++){const tx=-48+i*16;ctx.beginPath();ctx.moveTo(tx,78);ctx.lineTo(tx+7,78);ctx.lineTo(tx+4,97);ctx.fill();ctx.beginPath();ctx.moveTo(tx,119+jaw*.45);ctx.lineTo(tx+7,119+jaw*.45);ctx.lineTo(tx+4,102+jaw*.45);ctx.fill()}
+ ctx.restore()
+}
+function drawFoxSummon(t){
+ if(!foxAttack)return;
+ const age=t-foxAttack.start,duration=1050;
+ if(age>duration){foxAttack=null;return}
+ const q=age/duration,ease=q<.25?q/.25:q<.68?1:1-(q-.68)/.32;
+ const w=canvas.clientWidth,h=canvas.clientHeight;
+ const x=foxAttack.x+(w*.5-foxAttack.x)*Math.min(1,q*1.4),y=foxAttack.y+(h*.48-foxAttack.y)*Math.min(1,q*1.4);
+ ctx.save();ctx.globalAlpha=Math.min(1,ease*1.5);
+ // summon flash and expanding bite shock ring
+ if(q<.22){ctx.globalCompositeOperation='screen';ctx.fillStyle='rgba(255,224,185,'+((.22-q)*1.7)+')';ctx.fillRect(0,0,w,h)}
+ ctx.globalAlpha=Math.max(0,1-q*.75);foxHead(x,y,t,ease);
+ if(q>.48){const r=(q-.48)*230;ctx.globalAlpha=1-(q-.48)/.52;ctx.strokeStyle='rgba(255,214,171,.9)';ctx.lineWidth=5;ctx.shadowColor='#ff9b53';ctx.shadowBlur=26;ctx.beginPath();ctx.ellipse(x,y+65,r,r*.42,0,0,Math.PI*2);ctx.stroke()}
+ ctx.restore()
+}
 function draw(t){
  if(!running)return;const w=canvas.clientWidth,h=canvas.clientHeight;ctx.clearRect(0,0,w,h);
  if(video.readyState>=2&&video.currentTime!==last&&t-lastDetect>=50){last=video.currentTime;lastDetect=t;const res=tracker.detectForVideo(video,performance.now()),hands=res.landmarks||[];
-  if(hands.length){overlay.style.display='none';tracked=hands.map(lm=>({wx:(facing==='user'?1-lm[0].x:lm[0].x)*w,wy:lm[0].y*h,ix:(facing==='user'?1-lm[8].x:lm[8].x)*w,iy:lm[8].y*h,mx:(facing==='user'?1-lm[12].x:lm[12].x)*w,my:lm[12].y*h}))}
+  if(hands.length){overlay.style.display='none';tracked=hands.map(lm=>({foxSign:(lm[8].y<lm[6].y-.025)&&(lm[20].y<lm[18].y-.025)&&(lm[12].y>lm[10].y-.005)&&(lm[16].y>lm[14].y-.005),wx:(facing==='user'?1-lm[0].x:lm[0].x)*w,wy:lm[0].y*h,ix:(facing==='user'?1-lm[8].x:lm[8].x)*w,iy:lm[8].y*h,mx:(facing==='user'?1-lm[12].x:lm[12].x)*w,my:lm[12].y*h}))}
   else{tracked=[];fusionSince=0;wasPinched=false;overlay.style.display='grid';hint.textContent='Tangan belum terdeteksi. Posisikan tangan di depan kamera.'}
  }
  tracked.forEach(p=>{p.xi??=p.ix;p.yi??=p.iy;p.xm??=p.mx;p.ym??=p.my;p.xw??=p.wx;p.yw??=p.wy;p.xi+=(p.ix-p.xi)*.42;p.yi+=(p.iy-p.yi)*.42;p.xm+=(p.mx-p.xm)*.42;p.ym+=(p.my-p.ym)*.42;p.xw+=(p.wx-p.xw)*.42;p.yw+=(p.wy-p.yw)*.42;
@@ -94,11 +104,15 @@ function draw(t){
    else if(release){fusionSince=0;wasPinched=false}
    if(wasPinched)fusionOrb((p.xi+p.xm)/2,(p.yi+p.ym)/2,t,Math.min(1,(t-fusionSince)/700));
    else{dualGlow(p.xi,p.yi,t,'rgba(55,145,255,.98)','rgba(55,145,255,.28)');dualGlow(p.xm,p.ym,t,'rgba(255,65,112,.98)','rgba(255,65,112,.28)')}
-  }else if(mode==='heart')heartAura(p.xi,p.yi,t);else orb(p.xi,p.yi,t,false)
+  }else if(mode==='kon'){
+   if(p.foxSign&&!foxWasSign){foxAttack={x:p.xw,y:p.yw,start:t};}
+   foxWasSign=p.foxSign;
+   if(p.foxSign){glow(p.xw,p.yw,36,'rgba(255,165,92,.22)')}
+  }else{dualGlow(p.xi,p.yi,t,'rgba(55,145,255,.98)','rgba(55,145,255,.28)');dualGlow(p.xm,p.ym,t,'rgba(255,65,112,.98)','rgba(255,65,112,.28)')}
  });
- if(mode==='dual')drawShots(t);raf=requestAnimationFrame(draw)
+ if(mode==='dual')drawShots(t);if(mode==='kon')drawFoxSummon(t);raf=requestAnimationFrame(draw)
 }
-async function start(){try{startBtn.disabled=true;startBtn.textContent='MEMUAT…';if(!navigator.mediaDevices?.getUserMedia)throw Error('NO_SECURE_CONTEXT');if(!tracker){hint.textContent='Memuat pelacakan tangan…';let v=await FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');tracker=await HandLandmarker.createFromOptions(v,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task',delegate:'GPU'},runningMode:'VIDEO',numHands:1})}if(stream)stream.getTracks().forEach(t=>t.stop());flashOn=false;document.querySelector('#flash').classList.remove('on');document.querySelector('#flash').textContent='⚡ FLASH';stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:640,max:960},height:{ideal:480,max:720},frameRate:{ideal:20,max:24}},audio:false});video.srcObject=stream;video.style.transform=facing==='user'?'scaleX(-1)':'none';await video.play();running=true;status.textContent='● KAMERA AKTIF';status.style.color='#76ffb2';overlay.style.display='grid';hint.textContent='Tunjukkan tangan ke kamera…';startBtn.textContent='MATIKAN KAMERA';startBtn.disabled=false;startBtn.onclick=stop;cancelAnimationFrame(raf);raf=requestAnimationFrame(draw)}catch(e){console.error(e);overlay.style.display='grid';hint.textContent=e.message==='NO_SECURE_CONTEXT'?'Halaman ini dibuka sebagai file lokal. Kamera memerlukan HTTPS. Aktifkan GitHub Pages lalu buka alamat https://…github.io/…':e.name==='NotAllowedError'?'Izin kamera ditolak. Izinkan kamera untuk situs ini di pengaturan browser.':e.name==='NotFoundError'?'Kamera tidak ditemukan pada perangkat ini.':'Kamera gagal dibuka. Pastikan izin kamera aktif dan koneksi internet tersedia untuk memuat model.';startBtn.disabled=false;startBtn.textContent='COBA LAGI'}}
+async function start(){try{startBtn.disabled=true;startBtn.textContent='MEMUAT…';if(!navigator.mediaDevices?.getUserMedia)throw Error('NO_SECURE_CONTEXT');if(!tracker){hint.textContent='Memuat pelacakan tangan…';let v=await FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');tracker=await HandLandmarker.createFromOptions(v,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task',delegate:'GPU'},runningMode:'VIDEO',numHands:1})}if(stream)stream.getTracks().forEach(t=>t.stop());flashOn=false;document.querySelector('#flash').classList.remove('on');document.querySelector('#flash').textContent='⚡ FLASH';stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:640,max:960},height:{ideal:480,max:720},frameRate:{ideal:20,max:24}},audio:false});video.srcObject=stream;video.style.transform=facing==='user'?'scaleX(-1)':'none';await video.play();running=true;status.textContent='● KAMERA AKTIF';status.style.color='#76ffb2';overlay.style.display='grid';hint.textContent=mode==='kon'?'Bentuk gestur kepala rubah dengan jari untuk memanggil KON.':'Tunjukkan tangan ke kamera…';startBtn.textContent='MATIKAN KAMERA';startBtn.disabled=false;startBtn.onclick=stop;cancelAnimationFrame(raf);raf=requestAnimationFrame(draw)}catch(e){console.error(e);overlay.style.display='grid';hint.textContent=e.message==='NO_SECURE_CONTEXT'?'Halaman ini dibuka sebagai file lokal. Kamera memerlukan HTTPS. Aktifkan GitHub Pages lalu buka alamat https://…github.io/…':e.name==='NotAllowedError'?'Izin kamera ditolak. Izinkan kamera untuk situs ini di pengaturan browser.':e.name==='NotFoundError'?'Kamera tidak ditemukan pada perangkat ini.':'Kamera gagal dibuka. Pastikan izin kamera aktif dan koneksi internet tersedia untuk memuat model.';startBtn.disabled=false;startBtn.textContent='COBA LAGI'}}
 function stop(){if(flashOn)setFlash(false);running=false;cancelAnimationFrame(raf);stream?.getTracks().forEach(t=>t.stop());stream=null;video.srcObject=null;ctx.clearRect(0,0,canvas.width,canvas.height);overlay.style.display='grid';hint.textContent='Kamera dimatikan.';status.textContent='● KAMERA NONAKTIF';status.style.color='';startBtn.textContent='AKTIFKAN KAMERA';startBtn.onclick=start}
 async function setFlash(on){
  const track=stream?.getVideoTracks?.()[0];
