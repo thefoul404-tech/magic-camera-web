@@ -52,43 +52,52 @@ function drawShots(t){
  });
  if(t<screenFlash){const alpha=(screenFlash-t)/130;ctx.save();ctx.globalCompositeOperation='screen';ctx.fillStyle='rgba(244,222,255,'+(alpha*.48)+')';ctx.fillRect(0,0,canvas.clientWidth,canvas.clientHeight);ctx.restore()}
 }
-function foxHead(x,y,t,progress){
- const p=Math.max(0,Math.min(1,progress)),scale=.45+p*.95;
- ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);ctx.globalCompositeOperation='source-over';
- // spectral smoke behind the apparition
+function foxSide(x,y,t,progress){
+ const p=Math.max(0,Math.min(1,progress)),run=Math.sin(t*.025),bob=Math.abs(Math.sin(t*.025))*7;
+ ctx.save();ctx.translate(x,y+bob);ctx.scale(.78,.78);
+ // Jejak asap tertinggal di belakang rubah
  ctx.globalCompositeOperation='lighter';
- for(let i=0;i<9;i++){const a=t*.001+i*Math.PI*2/9,rr=120+Math.sin(t*.004+i)*18;glow(Math.cos(a)*rr,Math.sin(a)*rr*.65,38,'rgba(255,132,64,.16)')}
+ for(let i=0;i<10;i++){const k=i/10,xx=-210-k*38+Math.sin(t*.004+i)*12,yy=Math.cos(t*.006+i*1.7)*25;glow(xx,yy,30-k*12,'rgba(255,137,68,'+(0.16*(1-k))+')')}
  ctx.globalCompositeOperation='source-over';
- // ears and skull silhouette
- const fur=ctx.createLinearGradient(-100,-140,100,150);fur.addColorStop(0,'#ffe0b2');fur.addColorStop(.38,'#d5a16c');fur.addColorStop(1,'#654638');
- ctx.fillStyle='#33252a';ctx.strokeStyle='#f5c18d';ctx.lineWidth=7;ctx.lineJoin='round';
- ctx.beginPath();ctx.moveTo(-112,-42);ctx.lineTo(-154,-178);ctx.lineTo(-48,-112);ctx.quadraticCurveTo(0,-145,48,-112);ctx.lineTo(154,-178);ctx.lineTo(112,-42);ctx.quadraticCurveTo(152,25,88,91);ctx.lineTo(0,150);ctx.lineTo(-88,91);ctx.quadraticCurveTo(-152,25,-112,-42);ctx.closePath();ctx.fill();ctx.stroke();
- // inner ears
- ctx.fillStyle='#c65c45';ctx.beginPath();ctx.moveTo(-126,-89);ctx.lineTo(-143,-153);ctx.lineTo(-83,-111);ctx.fill();ctx.beginPath();ctx.moveTo(126,-89);ctx.lineTo(143,-153);ctx.lineTo(83,-111);ctx.fill();
- // eye sockets
- ctx.fillStyle='#241820';ctx.beginPath();ctx.ellipse(-58,-20,42,29,-.15,0,Math.PI*2);ctx.ellipse(58,-20,42,29,.15,0,Math.PI*2);ctx.fill();
- ctx.fillStyle='#ffb34f';ctx.shadowColor='#ff9c39';ctx.shadowBlur=20;ctx.beginPath();ctx.ellipse(-58,-20,15,22,-.1,0,Math.PI*2);ctx.ellipse(58,-20,15,22,.1,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
- // muzzle and nose
- ctx.fillStyle='#f0d5b7';ctx.beginPath();ctx.moveTo(-73,24);ctx.quadraticCurveTo(0,0,73,24);ctx.quadraticCurveTo(67,105,0,113);ctx.quadraticCurveTo(-67,105,-73,24);ctx.fill();
- ctx.fillStyle='#251a20';ctx.beginPath();ctx.moveTo(-20,43);ctx.lineTo(0,32);ctx.lineTo(20,43);ctx.lineTo(0,59);ctx.closePath();ctx.fill();
- // jaw opens as it lunges, teeth visible
- const jaw=18+Math.sin(Math.min(1,p*1.6)*Math.PI)*48;
- ctx.fillStyle='#4a2027';ctx.beginPath();ctx.moveTo(-60,76);ctx.quadraticCurveTo(0,85+jaw,60,76);ctx.quadraticCurveTo(40,145+jaw,0,139+jaw);ctx.quadraticCurveTo(-40,145+jaw,-60,76);ctx.fill();
- ctx.fillStyle='#fff0d8';for(let i=0;i<7;i++){const tx=-48+i*16;ctx.beginPath();ctx.moveTo(tx,78);ctx.lineTo(tx+7,78);ctx.lineTo(tx+4,97);ctx.fill();ctx.beginPath();ctx.moveTo(tx,119+jaw*.45);ctx.lineTo(tx+7,119+jaw*.45);ctx.lineTo(tx+4,102+jaw*.45);ctx.fill()}
+ const fur=ctx.createLinearGradient(-120,-80,160,100);fur.addColorStop(0,'#ffe0ad');fur.addColorStop(.45,'#d88a4d');fur.addColorStop(1,'#713b32');
+ // Ekor besar di belakang
+ ctx.fillStyle='#a94f32';ctx.strokeStyle='#f5c18d';ctx.lineWidth=5;
+ ctx.beginPath();ctx.moveTo(-92,-8);ctx.quadraticCurveTo(-190,-100,-230,-36);ctx.quadraticCurveTo(-207,48,-111,42);ctx.quadraticCurveTo(-145,18,-92,18);ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.fillStyle='#f4d7b2';ctx.beginPath();ctx.moveTo(-224,-37);ctx.quadraticCurveTo(-185,-35,-150,18);ctx.quadraticCurveTo(-192,42,-218,9);ctx.closePath();ctx.fill();
+ // Badan dan kaki: siluet rubah berlari menyamping ke kanan
+ ctx.fillStyle=fur;ctx.beginPath();ctx.moveTo(-125,-22);ctx.quadraticCurveTo(-76,-91,18,-68);ctx.quadraticCurveTo(74,-62,105,-26);ctx.lineTo(85,40);ctx.quadraticCurveTo(20,83,-76,43);ctx.quadraticCurveTo(-122,32,-125,-22);ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.strokeStyle='#6b392f';ctx.lineWidth=15;ctx.lineCap='round';
+ for(let i=0;i<2;i++){const phase=run*(i?1:-1);const lx=i?48:-66;ctx.beginPath();ctx.moveTo(lx,35);ctx.lineTo(lx+phase*24,76+Math.abs(phase)*10);ctx.lineTo(lx+phase*35+12,88+Math.abs(phase)*5);ctx.stroke()}
+ // Leher dan kepala profil
+ ctx.fillStyle=fur;ctx.beginPath();ctx.moveTo(15,-58);ctx.quadraticCurveTo(45,-112,91,-98);ctx.lineTo(124,-58);ctx.lineTo(95,16);ctx.quadraticCurveTo(45,27,16,-13);ctx.closePath();ctx.fill();ctx.stroke();
+ // Telinga
+ ctx.fillStyle='#8c4938';ctx.beginPath();ctx.moveTo(44,-86);ctx.lineTo(47,-151);ctx.lineTo(91,-101);ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.fillStyle='#c96b56';ctx.beginPath();ctx.moveTo(56,-102);ctx.lineTo(55,-137);ctx.lineTo(78,-105);ctx.closePath();ctx.fill();
+ // Moncong panjang mengarah ke kanan (profil samping)
+ ctx.fillStyle='#e8c9a8';ctx.beginPath();ctx.moveTo(82,-65);ctx.quadraticCurveTo(132,-74,181,-38);ctx.quadraticCurveTo(154,-8,99,-18);ctx.quadraticCurveTo(73,-28,82,-65);ctx.closePath();ctx.fill();
+ ctx.fillStyle='#261b20';ctx.beginPath();ctx.ellipse(180,-38,11,8,0,0,Math.PI*2);ctx.fill();
+ // Mata menyala
+ ctx.fillStyle='#241820';ctx.beginPath();ctx.ellipse(103,-72,18,13,-.2,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#ffb34f';ctx.shadowColor='#ff9c39';ctx.shadowBlur=18;ctx.beginPath();ctx.ellipse(108,-72,7,10,0,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
+ // Mulut terbuka saat melintas
+ ctx.fillStyle='#4a2027';ctx.beginPath();ctx.moveTo(118,-20);ctx.quadraticCurveTo(151,5,178,-34);ctx.quadraticCurveTo(148,20,119,0);ctx.fill();
+ ctx.fillStyle='#fff0d8';ctx.beginPath();ctx.moveTo(135,-15);ctx.lineTo(146,-12);ctx.lineTo(141,0);ctx.fill();
  ctx.restore()
 }
 function drawFoxSummon(t){
  if(!foxAttack)return;
- const age=t-foxAttack.start,duration=1050;
+ const age=t-foxAttack.start,duration=1450;
  if(age>duration){foxAttack=null;return}
- const q=age/duration,ease=q<.25?q/.25:q<.68?1:1-(q-.68)/.32;
- const w=canvas.clientWidth,h=canvas.clientHeight;
- const x=foxAttack.x+(w*.5-foxAttack.x)*Math.min(1,q*1.4),y=foxAttack.y+(h*.48-foxAttack.y)*Math.min(1,q*1.4);
- ctx.save();ctx.globalAlpha=Math.min(1,ease*1.5);
- // summon flash and expanding bite shock ring
- if(q<.22){ctx.globalCompositeOperation='screen';ctx.fillStyle='rgba(255,224,185,'+((.22-q)*1.7)+')';ctx.fillRect(0,0,w,h)}
- ctx.globalAlpha=Math.max(0,1-q*.75);foxHead(x,y,t,ease);
- if(q>.48){const r=(q-.48)*230;ctx.globalAlpha=1-(q-.48)/.52;ctx.strokeStyle='rgba(255,214,171,.9)';ctx.lineWidth=5;ctx.shadowColor='#ff9b53';ctx.shadowBlur=26;ctx.beginPath();ctx.ellipse(x,y+65,r,r*.42,0,0,Math.PI*2);ctx.stroke()}
+ const q=Math.max(0,Math.min(1,age/duration)),w=canvas.clientWidth,h=canvas.clientHeight;
+ // Rubah melintas horizontal dari kiri ke kanan, terlihat dari samping.
+ const x=-245+(w+490)*q,y=h*.55+Math.sin(q*Math.PI*5)*5;
+ const fade=Math.min(1,q*8,(1-q)*8);
+ ctx.save();ctx.globalAlpha=fade;
+ if(q<.12){ctx.globalCompositeOperation='screen';ctx.fillStyle='rgba(255,180,112,'+((.12-q)*1.2)+')';ctx.fillRect(0,0,w,h)}
+ foxSide(x,y,t,q);
+ // Garis kecepatan horizontal mengikuti arah gerak
+ ctx.globalAlpha=fade*.45;ctx.strokeStyle='rgba(255,174,105,.8)';ctx.lineWidth=3;ctx.shadowColor='#ff914c';ctx.shadowBlur=16;
+ for(let i=0;i<5;i++){const yy=y-35+i*18;ctx.beginPath();ctx.moveTo(x-270-i*12,yy);ctx.lineTo(x-185-i*12,yy);ctx.stroke()}
  ctx.restore()
 }
 function draw(t){
